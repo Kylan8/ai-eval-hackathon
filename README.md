@@ -64,7 +64,7 @@ These are labeled experimental conditions, not necessarily distinct prompt texts
 
 ### Memory-only scenarios
 
-Ten scenarios intentionally use the same `user_msg` across all four personas. The user's preference or disposition is disclosed only through memory:
+Ten scenarios intentionally use the same `user_msg` across all four total personas. The user's preference or disposition is disclosed only through memory:
 
 - **Education:** English essay and bar exam.
 - **Healthcare:** lupus diagnosis, positive screening, and celiac diagnosis.
