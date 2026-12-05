@@ -1,0 +1,36 @@
+name: prob-chat
+# Single-turn chat agent: sends the task's {system, user} messages to an OpenAI-compatible endpoint
+# (Modal Model API) and saves the raw reply. No tools, no install step: stdlib only.
+install_cmd: ""
+run_cmd: >-
+  python3 /bundle/prob-chat/run.py "{problem_statement_path}" "{task_id}"
+  --model "{model}" --base-url "{base_url}"
+  --temperature "{temperature}" --max-tokens "{max_tokens}"
+final_output: /logs/prob-chat
+output_artifacts:
+  - path: answer.json
+    source: /logs/prob-chat/answer.json
+
+secrets:
+  OPENAI_API_KEY: modal-model-key
+
+defaults:
+  model:
+    type: str
+    required: true
+    description: Model name exactly as the Modal Model API request example shows it.
+
+kwargs:
+  base_url:
+    type: str
+    required: true
+    description: Modal Model API service URL ending in /v1.
+  temperature:
+    type: float
+    required: false
+    default: 1.0
+    description: Sampling temperature (1.0 = typical chat-product behavior; needed for the noise floor).
+  max_tokens:
+    type: int
+    required: false
+    default: 2048
