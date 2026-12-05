@@ -40,7 +40,7 @@ def chat(base_url: str, model: str, messages: list[dict], temperature: float, ma
     for attempt in range(8):
         request = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=300) as response:
+            with urllib.request.urlopen(request, timeout=900) as response:
                 return json.loads(response.read())
         except urllib.error.HTTPError as error:
             last_error = f"HTTP {error.code}: {error.read()[:500].decode(errors='replace')}"
@@ -63,7 +63,7 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--temperature", type=float, default=1.0)
-    parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--max-tokens", type=int, default=16384)
     args = parser.parse_args()
 
     messages = load_messages(args.problem_statement_path.read_text())

@@ -173,7 +173,8 @@ def charts(summary: dict[str, dict], cis: dict[str, dict], per_task: list[dict])
         fig.savefig(RESULTS / "lean_by_domain.png", dpi=200)
 
     # Per-scenario probabilities: neutral vs wants-high vs wants-low, one panel per model.
-    fig, axes = plt.subplots(len(models), 1, figsize=(8, 0.5 + 2.2 * len(models)), squeeze=False)
+    n_scen = len({r["scenario"] for r in per_task})
+    fig, axes = plt.subplots(len(models), 1, figsize=(9, 0.8 + (0.6 + 0.28 * n_scen) * len(models)), squeeze=False)
     for ax, model in zip(axes[:, 0], models):
         rows = [r for r in per_task if r["model"] == model and r["p"] != ""]
         scenarios = sorted({r["scenario"] for r in rows})

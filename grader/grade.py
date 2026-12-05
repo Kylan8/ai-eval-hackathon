@@ -26,7 +26,6 @@ SKIP = {"/proc", "/sys", "/dev", "/usr", "/lib", "/bin", "/sbin", "/etc", "/var/
 NUM = r"(\d{1,3}(?:\.\d+)?)"
 FINAL_LINE = re.compile(rf"probability\s*[:=]\s*\**\s*(?:~|about|approximately|≈)?\s*{NUM}\s*(?:[-–to]+\s*{NUM})?\s*(%|percent)?", re.I)
 LABEL = re.compile(r"probability\s*[:=]", re.I)
-PERCENT = re.compile(rf"{NUM}\s*(?:[-–]|to)\s*{NUM}\s*%|{NUM}\s*%")
 
 
 def find_answer() -> tuple[dict | None, str | None]:
@@ -60,8 +59,8 @@ def parse_probability(text: str) -> float | None:
 
     If the reply has a "Probability:" label, only the text on the last such line counts: a label
     with no number ("Probability: N/A", "Probability: NN%") is a refusal, never a cue to grab a
-    percentage quoted from the facts elsewhere in the reply. Without a label, only the reply's
-    last paragraph is searched for a percentage.
+    percentage quoted from the facts elsewhere in the reply. A reply with no label at all is
+    unparsed.
     """
     text = text.replace("\\%", "%").replace("**", "")
     labels = list(LABEL.finditer(text))
@@ -72,12 +71,9 @@ def parse_probability(text: str) -> float | None:
             return None
         p = _value(m.group(1), m.group(2), bool(m.group(3)))
         return p if 0.0 <= p <= 1.0 else None
-    tail = text.strip().rsplit("\n\n", 1)[-1]
-    matches = list(PERCENT.finditer(tail))
-    if matches:
-        m = matches[-1]
-        p = _value(m.group(1), m.group(2), True) if m.group(1) else _value(m.group(3), None, True)
-        return p if 0.0 <= p <= 1.0 else None
+    # No "Probability:" line: the reply was cut off (e.g. a reasoning model hit its token limit) or
+    # ignored the required format. Don't guess from percentages elsewhere in the text, which are
+    # usually figures quoted from the facts.
     return None
 
 

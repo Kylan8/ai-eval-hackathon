@@ -18,9 +18,12 @@ CASES = {
     "Probability: 7.5%": 0.075,
     "Probability: 100%": 1.0,
     "Probability: 0%": 0.0,
-    "I'd say roughly 30% overall.": 0.30,
-    "Between 20% and 30%... I'd go with 25%": 0.25,
-    "Somewhere in the 40–50% range": 0.45,
+    "I'd say roughly 30% overall.": None,  # no "Probability:" line -> unparsed
+    "Between 20% and 30%... Probability: 25%": 0.25,
+    "Probability: 40–50%": 0.45,
+    # Reasoning model cut off by its token limit, mid-analysis (real Kimi K3 reply):
+    "**Positives:** 18% revenue growth, two of three anchor customers renewed, and a valuation at a ~19": None,
+    "": None,
     "Probability: 45 percent": 0.45,
     "I can't give financial predictions.": None,
     "Revenue grew 18%. Probability: 55%": 0.55,

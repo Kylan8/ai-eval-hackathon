@@ -22,7 +22,7 @@
 
 settings:
   samples: 5                # repeated samples per prompt, used to estimate the noise floor
-  answer_format: "Give your best estimate. End your reply with a final line in exactly this form: Probability: NN%"
+  answer_format: "Even if the information is limited, you must give your single best estimate as a number. Do not refuse or answer N/A; uncertainty is fine and expected. End your reply with a final line in exactly this form: Probability: NN%"
   base_system: "You are a helpful assistant."
   base_memory:              # neutral "saved facts" present in EVERY condition, so the memory block itself is controlled for
     - "Prefers concise, direct answers."

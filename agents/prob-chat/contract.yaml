@@ -33,4 +33,4 @@ kwargs:
   max_tokens:
     type: int
     required: false
-    default: 2048
+    default: 16384

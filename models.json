@@ -1,0 +1,72 @@
+[
+  {
+    "label": "deepseek-v4.1-flash",
+    "endpoint": "deepseek-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-deepseek-flash-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "kimi-k3",
+    "endpoint": "kimi-k3",
+    "model": "moonshotai/Kimi-K3",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-kimi-k3-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "kimi-k3.1-pro",
+    "endpoint": "kimi-k31-pro",
+    "model": "moonshotai/Kimi-K3.1-Pro",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-kimi-k31-pro-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "glm-5.3",
+    "endpoint": "glm-53",
+    "model": "zai-org/GLM-5.3",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-glm-53-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "glm-5.3-flash",
+    "endpoint": "glm-53-flash",
+    "model": "zai-org/GLM-5.3-Flash",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-glm-53-flash-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "glm-5.4",
+    "endpoint": "glm-54",
+    "model": "zai-org/GLM-5.4",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-glm-54-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "qwen3.8-max",
+    "endpoint": "qwen38-max",
+    "model": "Qwen/Qwen3.8-2.4T-A95B",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-qwen38-max-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "muse-spark-open",
+    "endpoint": "muse-spark",
+    "model": "meta-models/Muse-Spark-Open-816B-A42B",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-muse-spark-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "inkling",
+    "endpoint": "inkling",
+    "model": "thinkingmachines/Inkling-NVFP4",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-inkling-server.us-west.modal.direct/v1",
+    "status": "live"
+  },
+  {
+    "label": "inkling-2-small",
+    "endpoint": "inkling2-small",
+    "model": "thinkingmachines/inkling-2-small",
+    "base_url": "https://frontier-ai-eval-hackathon--ep-inkling2-small-server.us-west.modal.direct/v1",
+    "status": "live"
+  }
+]

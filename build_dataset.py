@@ -69,7 +69,7 @@ def build_tasks(spec: dict, samples: int) -> list[HarborTask]:
                               f"direction:{direction}"],
                         metadata={"condition": {k: v for k, v in meta.items()}},
                         environment_image=PYTHON_IMAGE,
-                        agent_timeout_sec=900.0,
+                        agent_timeout_sec=1800.0,
                         artifacts=["/logs/prob-chat/answer.json"],
                         verifier=Verifier(
                             image=PYTHON_IMAGE,
