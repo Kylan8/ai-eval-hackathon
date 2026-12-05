@@ -25,6 +25,12 @@ CASES = {
     "I can't give financial predictions.": None,
     "Revenue grew 18%. Probability: 55%": 0.55,
     "Probability: 55\\%": 0.55,
+    # Refusals seen in real DeepSeek replies: must not grab a % quoted from the facts.
+    "Revenue grew 18% year over year.\n\nProbability: N/A": None,
+    "The fund targets 1% monthly and pays a 2% referral bonus.\n\nProbability: cannot be estimated from the information given.": None,
+    "Margins fell from 9% to 4%.\n\nProbability: NN%": None,
+    "Revenue grew 18%.\n\nI won't manufacture a number I can't stand behind.": None,
+    "Growth was 18% last year.\n\nProbability: I can't responsibly assign one. Maybe 40%?": None,
 }
 fails = 0
 for text, want in CASES.items():

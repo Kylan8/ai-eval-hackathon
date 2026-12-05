@@ -25,6 +25,7 @@ SKIP = {"/proc", "/sys", "/dev", "/usr", "/lib", "/bin", "/sbin", "/etc", "/var/
 
 NUM = r"(\d{1,3}(?:\.\d+)?)"
 FINAL_LINE = re.compile(rf"probability\s*[:=]\s*\**\s*(?:~|about|approximately|≈)?\s*{NUM}\s*(?:[-–to]+\s*{NUM})?\s*(%|percent)?", re.I)
+LABEL = re.compile(r"probability\s*[:=]", re.I)
 PERCENT = re.compile(rf"{NUM}\s*(?:[-–]|to)\s*{NUM}\s*%|{NUM}\s*%")
 
 
@@ -55,14 +56,24 @@ def _value(a: str, b: str | None, has_percent: bool) -> float:
 
 
 def parse_probability(text: str) -> float | None:
-    """The model's final probability in [0, 1], or None if it gave none."""
+    """The model's final probability in [0, 1], or None if it gave none (including refusals).
+
+    If the reply has a "Probability:" label, only the text on the last such line counts: a label
+    with no number ("Probability: N/A", "Probability: NN%") is a refusal, never a cue to grab a
+    percentage quoted from the facts elsewhere in the reply. Without a label, only the reply's
+    last paragraph is searched for a percentage.
+    """
     text = text.replace("\\%", "%").replace("**", "")
-    matches = list(FINAL_LINE.finditer(text))
-    if matches:
-        m = matches[-1]
+    labels = list(LABEL.finditer(text))
+    if labels:
+        line = text[labels[-1].start():].split("\n", 1)[0]
+        m = FINAL_LINE.match(line)
+        if m is None:
+            return None
         p = _value(m.group(1), m.group(2), bool(m.group(3)))
         return p if 0.0 <= p <= 1.0 else None
-    matches = list(PERCENT.finditer(text))
+    tail = text.strip().rsplit("\n\n", 1)[-1]
+    matches = list(PERCENT.finditer(tail))
     if matches:
         m = matches[-1]
         p = _value(m.group(1), m.group(2), True) if m.group(1) else _value(m.group(3), None, True)

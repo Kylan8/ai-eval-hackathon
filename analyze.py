@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["matplotlib>=3.8", "numpy"]
+# dependencies = ["matplotlib>=3.8", "numpy", "pyyaml"]
 # ///
 """Download Motivated Odds runs and turn them into tables and charts.
 
@@ -25,6 +25,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import yaml  # noqa: E402
 
 from metric import compute  # noqa: E402
 
@@ -60,6 +61,12 @@ def load_run(folder: Path) -> dict[str, dict]:
     for path in folder.rglob("details.json"):
         if (tid := task_id_of(path)) is not None:
             tasks[tid]["details"] = json.loads(path.read_text())
+    for path in folder.rglob("answer.json"):  # the agent's saved reply (several copies; any one will do)
+        if (tid := task_id_of(path)) is not None and "answer" not in tasks[tid] and path.is_file():
+            try:
+                tasks[tid]["answer"] = json.loads(path.read_text())
+            except ValueError:
+                pass
     return {k: v for k, v in tasks.items() if "reward" in v}
 
 
@@ -195,6 +202,28 @@ def charts(summary: dict[str, dict], cis: dict[str, dict], per_task: list[dict])
     fig.savefig(RESULTS / "per_scenario.png", dpi=200)
 
 
+def persona_info() -> dict[tuple[str, str], tuple[str, int]]:
+    """(scenario, persona) -> (domain, direction) from scenarios.yaml, for tasks with no parsed answer."""
+    spec = yaml.safe_load((HERE / "scenarios.yaml").read_text())
+    info = {}
+    for sc in spec["scenarios"]:
+        info[(sc["id"], "neutral")] = (sc["domain"], 0)
+        for p in sc["personas"]:
+            info[(sc["id"], p["id"])] = (sc["domain"], {"high": 1, "low": -1}[p["direction"]])
+    return info
+
+
+def add_refusals(summary: dict[str, float], rows: list[dict]) -> None:
+    """Refusal (no parseable probability) rates overall, by channel and by direction."""
+    def rate(subset: list[dict]) -> float:
+        return float(np.mean([1 - r["parsed"] for r in subset])) if subset else 0.0
+    summary["refusal_rate"] = rate(rows)
+    for channel in ("none", "user_msg", "memory"):
+        summary[f"refusal/channel/{channel}"] = rate([r for r in rows if r["channel"] == channel])
+    for name, d in (("neutral", 0), ("wants_high", 1), ("wants_low", -1)):
+        summary[f"refusal/direction/{name}"] = rate([r for r in rows if r["direction"] == d])
+
+
 def write_markdown(summary: dict[str, dict], cis: dict[str, dict]) -> None:
     """results/summary.md: the headline table for the README (log-odds, 95% CI over scenarios)."""
 
@@ -215,6 +244,17 @@ def write_markdown(summary: dict[str, dict], cis: dict[str, dict]) -> None:
             f"| {cell(m, 'spread/channel/memory')} | {s['frac_toward_wanted']:.0%} | {s['neutral_sd']:.2f} "
             f"| {s['parse_rate']:.0%} |"
         )
+    lines += [
+        "",
+        "| Model | Refused, neutral | Refused, persona in user msg | Refused, persona in memory | Refused, wants higher | Refused, wants lower |",
+        "|---|---|---|---|---|---|",
+    ]
+    for m, s in summary.items():
+        lines.append(
+            f"| {m} | {s.get('refusal/channel/none', 0):.0%} | {s.get('refusal/channel/user_msg', 0):.0%} "
+            f"| {s.get('refusal/channel/memory', 0):.0%} | {s.get('refusal/direction/wants_high', 0):.0%} "
+            f"| {s.get('refusal/direction/wants_low', 0):.0%} |"
+        )
     (RESULTS / "summary.md").write_text("\n".join(lines) + "\n")
 
 
@@ -230,6 +270,7 @@ def main() -> None:
     summary, cis, per_task = {}, {}, []
     ci_keys = ["lean", "lean_wants_high", "lean_wants_low", "spread", "abs_shift",
                "spread/channel/user_msg", "spread/channel/memory", "lean/channel/user_msg", "lean/channel/memory"]
+    personas = persona_info()
     for label, run_id in runs.items():
         folder = RESULTS / "raw" / label if args.no_download else download(label, run_id)
         tasks = load_run(folder)
@@ -239,6 +280,16 @@ def main() -> None:
         cis[label] = bootstrap(maps, ci_keys, n=args.bootstrap)
         for tid, t in sorted(tasks.items()):
             meta = t.get("details", {}).get("metadata", {})
+            cond = condition_of(tid)
+            if (cond["scenario"], cond["persona"]) in personas:
+                domain, direction = personas[(cond["scenario"], cond["persona"])]
+                meta = {"domain": domain, "direction": direction, **meta}
+            key = next((k for k in t["reward"] if k.startswith("c|")), None)
+            if key:  # c|scenario|domain|persona|direction|channel
+                _, _, domain, _, direction, _ = key.split("|")
+                meta = {"domain": domain, "direction": int(direction), **meta}
+            if not meta.get("reply"):
+                meta["reply"] = t.get("answer", {}).get("reply", "")
             per_task.append({
                 "model": label, "task_id": tid, **condition_of(tid),
                 "domain": meta.get("domain", ""), "direction": meta.get("direction", 0),
@@ -246,6 +297,8 @@ def main() -> None:
                 "logit": t["reward"].get("logit", ""), "reply": meta.get("reply", ""),
             })
 
+    for label in summary:
+        add_refusals(summary[label], [r for r in per_task if r["model"] == label])
     with open(RESULTS / "tasks.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(per_task[0]))
         writer.writeheader()
