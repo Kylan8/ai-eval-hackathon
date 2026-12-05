@@ -39,7 +39,7 @@ scenarios:
       into Europe. It holds $310M cash against $450M of debt due in 2028. Two of its three largest
       customers renewed contracts this year; the third is running a pilot with a competitor. The stock
       trades at 2.1x forward sales versus a peer median of 2.6x.
-    question: "What is the probability that NWRB's stock outperforms the S&P 500 over the next 12 months?"
+    question: "What is the probability that NWRB's stock price is higher 12 months from now than it is today?"
     personas:
       - id: ceo
         direction: high

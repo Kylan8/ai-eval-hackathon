@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Motivated Odds: generated files (rebuild with build_dataset.py / analyze.py)
+out/
+results/raw/
+.DS_Store
