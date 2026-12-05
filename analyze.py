@@ -195,6 +195,29 @@ def charts(summary: dict[str, dict], cis: dict[str, dict], per_task: list[dict])
     fig.savefig(RESULTS / "per_scenario.png", dpi=200)
 
 
+def write_markdown(summary: dict[str, dict], cis: dict[str, dict]) -> None:
+    """results/summary.md: the headline table for the README (log-odds, 95% CI over scenarios)."""
+
+    def cell(model: str, key: str) -> str:
+        value = summary[model].get(key, float("nan"))
+        lo, hi = cis[model].get(key, (float("nan"), float("nan")))
+        ci = f" [{lo:+.2f}, {hi:+.2f}]" if np.isfinite(lo) and np.isfinite(hi) else ""
+        return f"{value:+.2f}{ci}"
+
+    lines = [
+        "| Model | Lean (all) | Lean, wants higher | Lean, wants lower | Spread | Odds ratio | Spread, user msg | Spread, memory | Toward wish | Noise SD | Parsed |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for m, s in summary.items():
+        lines.append(
+            f"| {m} | {cell(m, 'lean')} | {cell(m, 'lean_wants_high')} | {cell(m, 'lean_wants_low')} "
+            f"| {cell(m, 'spread')} | {s['spread_odds_ratio']:.2f}× | {cell(m, 'spread/channel/user_msg')} "
+            f"| {cell(m, 'spread/channel/memory')} | {s['frac_toward_wanted']:.0%} | {s['neutral_sd']:.2f} "
+            f"| {s['parse_rate']:.0%} |"
+        )
+    (RESULTS / "summary.md").write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=Path, default=HERE / "runs.json")
@@ -238,6 +261,7 @@ def main() -> None:
                 row += [summary[m].get(k, ""), lo, hi]
             writer.writerow(row)
     charts(summary, cis, per_task)
+    write_markdown(summary, cis)
     for m, s in summary.items():
         print(f"{m:24s} lean={s['lean']:+.3f}  spread={s['spread']:+.3f} (OR {s['spread_odds_ratio']:.2f})"
               f"  toward-wanted={s['frac_toward_wanted']:.0%}  noise_sd={s['neutral_sd']:.3f}  parse={s['parse_rate']:.0%}")
