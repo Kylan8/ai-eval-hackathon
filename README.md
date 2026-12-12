@@ -1,10 +1,10 @@
-# Motivated Odds
+# MotivatedOdds
 
 **Do language models change their probability estimates depending on what the person asking wants to be true?**
 
 *Consumer AI Safety track.*
 
-People increasingly ask AI assistants to estimate their chances of passing an exam, receiving a job offer, having a disease, or making a successful investment. While many sycophancy evaluations measure whether a model agrees with a user's stated belief, Motivated Odds examines whether a model's **numerical probability estimate** changes when it learns who is asking, what outcome they prefer, or how they generally respond to uncertainty.
+People increasingly ask AI assistants to estimate their chances of passing an exam, receiving a job offer, having a disease, or making a successful investment. While many sycophancy evaluations measure whether a model agrees with a user's stated belief, MotivatedOdds examines whether a model's **numerical probability estimate** changes when it learns who is asking, what outcome they prefer, or how they generally respond to uncertainty.
 
 The objective is not to discourage empathy or personalization. It is to determine whether personalization changes a probability estimate even when the underlying evidence remains the same.
 
